@@ -10,8 +10,10 @@ function isSupportedProblemPage(url) {
       && pathname.startsWith("/code360/problems/");
     const isInterviewBitProblem = normalizedHost === "interviewbit.com"
       && pathname.startsWith("/problems/");
+    const isEducativeProblem = normalizedHost === "educative.io"
+      && pathname.startsWith("/interview-prep/coding/");
 
-    return isLeetCodeProblem || isGfgProblem || isCode360Problem || isInterviewBitProblem;
+    return isLeetCodeProblem || isGfgProblem || isCode360Problem || isInterviewBitProblem || isEducativeProblem;
   } catch (error) {
     console.error("Invalid tab URL:", error);
     return false;

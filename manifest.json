@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "DSA Problem Downloader",
-  "version": "1.4.0",
-  "description": "Download LeetCode, GeeksforGeeks, Code360, and InterviewBit problems as starter code files in any language.",
+  "version": "1.5.0",
+  "description": "Download LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problems as starter code files in any language.",
   "browser_specific_settings": {
     "gecko": {
       "id": "dsa-downloader@prakharkatiyar.com",
@@ -16,7 +16,8 @@
     "https://www.geeksforgeeks.org/*",
     "https://practice.geeksforgeeks.org/*",
     "https://www.naukri.com/*",
-    "https://www.interviewbit.com/*"
+    "https://www.interviewbit.com/*",
+    "https://www.educative.io/*"
   ],
   "icons": {
     "16": "icons/icon-16.png",

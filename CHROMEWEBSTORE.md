@@ -8,21 +8,21 @@
 DSA Problem Downloader
 
 **Short Description** [REQUIRED]
-Download LeetCode, GeeksforGeeks, Code360, and InterviewBit problems as starter code files in any available language.
+Download LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problems as starter code files in any available language.
 
 **Detailed Description** [REQUIRED]
-DSA Problem Downloader lets you download LeetCode, GeeksforGeeks, Code360, and InterviewBit problems as ready-to-code starter files — complete with the problem description as comments and the exact starter code in your chosen language.
+DSA Problem Downloader lets you download LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problems as ready-to-code starter files — complete with the problem description as comments and the exact starter code in your chosen language.
 
 FEATURES
-• Multi-platform support — works on LeetCode, GeeksforGeeks, Code360, and InterviewBit problem pages
+• Multi-platform support — works on LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problem pages
 • Exact language selector — choose from every language the problem supports, not just the one shown on the page
 • Smart auto-detection — preselects the language currently displayed on the page, with manual override
-• Structured data extraction — reads LeetCode's GraphQL API, GeeksforGeeks' embedded page state, Code360's public problem APIs, and InterviewBit's page state and first-party problem-code API instead of fragile DOM scraping
+• Structured data extraction — reads LeetCode's GraphQL API, GeeksforGeeks' embedded page state, Code360's public problem APIs, InterviewBit's page state, and Educative's REST APIs instead of fragile DOM scraping
 • Smart commenting — wraps the problem description in the correct comment syntax for your chosen language
 • Clean file naming — saves the starter file with a descriptive filename and correct extension
 
 HOW TO USE
-1. Open any problem page on LeetCode, GeeksforGeeks, Code360, or InterviewBit
+1. Open any problem page on LeetCode, GeeksforGeeks, Code360, InterviewBit, or Educative
 2. Click the DSA Problem Downloader icon in the toolbar
 3. Pick the language you want from the dropdown
 4. Click "Download Starter File"
@@ -39,13 +39,14 @@ PERMISSIONS
 SUPPORT
 Found a bug? Have a suggestion? Open an issue at https://github.com/prakhar-ktyr/leetcode-downloader/issues
 
+Version 1.5.0 — Added Educative.io support, dynamic API language variant fetching, and KaTeX parsing.
 Version 1.4.0 — Added InterviewBit support with API-based language selection.
 
 **Category** [REQUIRED]
 Developer Tools
 
 **Single Purpose** [REQUIRED]
-Downloads LeetCode, GeeksforGeeks, Code360, and InterviewBit coding problems as starter code files in the user's chosen programming language.
+Downloads LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative coding problems as starter code files in the user's chosen programming language.
 
 **Primary Language** [REQUIRED]
 English
@@ -72,13 +73,14 @@ English
 | Permission | Type | Justification |
 |------------|------|---------------|
 | `activeTab` | permissions | Grants temporary access to the current tab only when the user clicks the extension icon. Used to inject the content script that reads problem data from the active page. No background or persistent access. |
-| `scripting` | permissions | Required to inject `content.js` into the active tab, which reads the problem title, description, and starter code from LeetCode's GraphQL response, GeeksforGeeks' embedded page state, or Code360's first-party problem APIs. |
+| `scripting` | permissions | Required to inject `content.js` into the active tab, which reads the problem title, description, and starter code from LeetCode's GraphQL response, GeeksforGeeks' embedded page state, or Code360/InterviewBit/Educative first-party problem APIs. |
 | `https://leetcode.com/*` | host_permissions | The content script reads the structured problem data (title, description, constraints, starter code) from LeetCode problem pages. Access is scoped to leetcode.com only. |
 | `https://geeksforgeeks.org/*` | host_permissions | The content script reads problem data from GeeksforGeeks pages at the root domain. |
 | `https://www.geeksforgeeks.org/*` | host_permissions | GeeksforGeeks uses the www subdomain; this covers pages served from www.geeksforgeeks.org. |
 | `https://practice.geeksforgeeks.org/*` | host_permissions | GeeksforGeeks problem pages are also served from the practice subdomain. |
 | `https://www.naukri.com/*` | host_permissions | The content script activates on Code360 problem pages served from the Naukri domain and reads the currently open problem context before requesting the corresponding public starter-code payload. |
 | `https://www.interviewbit.com/*` | host_permissions | The content script reads InterviewBit problem data from the page's global state and Monaco editor via a CSP-safe injected script (`inject.js`). The extension also calls InterviewBit's first-party `/v2/problems/.../codes/` endpoint to fetch starter code for the user's selected language. |
+| `https://www.educative.io/*` | host_permissions | The content script parses problem data from Educative's dynamic SSR HTML state and accesses their first-party REST API endpoints (`/api/collection/...` and `/api/interview-prep/...`) to retrieve the starter code for the selected language variant. |
 
 
 ## Privacy & Data Use
@@ -139,7 +141,8 @@ https://github.com/prakhar-ktyr/leetcode-downloader
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 1.4.0 | 2026-08-11 | Added InterviewBit support with API-based language selection | Ready |
+| 1.5.0 | 2026-09-18 | Added Educative support, dynamic API language variant fetching, and KaTeX parsing | Ready |
+| 1.4.0 | 2026-08-11 | Added InterviewBit support with API-based language selection | Released |
 | 1.3.1 | 2026-07-24 | Fixed superscript/subscript rendering in problem descriptions | Released |
 | 1.3 | 2026-06-18 | Added Code360 support and normalized Python indentation in downloaded `.py` files | Released |
 | 1.2 | 2026-05-30 | Added GeeksforGeeks support, improved language detection | Draft |

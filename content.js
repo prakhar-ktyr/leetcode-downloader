@@ -67,7 +67,21 @@
         objectivec: 'm'
     };
 
+    const educativeLanguageMap = {
+        'python3': 'py',
+        'python': 'py',
+        'java': 'java',
+        'javascript': 'js',
+        'typescript': 'ts',
+        'cpp': 'cpp',
+        'c': 'c',
+        'csharp': 'cs',
+        'go': 'go',
+        'ruby': 'rb'
+    };
+
     let cachedInterviewBitProblemData = null;
+    let cachedEducativeData = null;
 
     let cachedLeetCodeQuestion = null;
     let cachedCode360Problem = null;
@@ -79,7 +93,16 @@
 
     function htmlToPlainText(html) {
         const tempDiv = document.createElement('div');
-        tempDiv.innerHTML = String(html || '')
+        let processedHtml = String(html || '');
+        
+        // Handle KaTeX expressions first before stripping tags
+        processedHtml = processedHtml.replace(/<katex>.*?equation="([^"]*)".*?<\/katex>/gi, (_, eq) => {
+            return eq.replace(/\\leq/g, '≤').replace(/\\geq/g, '≥')
+                     .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
+                     .replace(/\^(\{[^}]+\}|\w)/g, '^($1)');
+        });
+
+        tempDiv.innerHTML = processedHtml
             .replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (_, inner) => `^(${inner.replace(/<[^>]*>/g, '').trim()})`)
             .replace(/<sub\b[^>]*>([\s\S]*?)<\/sub>/gi, (_, inner) => `_(${inner.replace(/<[^>]*>/g, '').trim()})`)
             .replace(/<br\s*\/?>/gi, '\n')
@@ -156,6 +179,10 @@
 
         if (normalizedHost === 'interviewbit.com' && window.location.pathname.startsWith('/problems/')) {
             return 'interviewbit';
+        }
+
+        if (normalizedHost === 'educative.io' && window.location.pathname.startsWith('/interview-prep/coding/')) {
+            return 'educative';
         }
 
         return null;
@@ -874,6 +901,168 @@
         };
     }
 
+    // --- Educative Provider ---
+
+    let cachedEducativePagesMap = null;
+
+    async function fetchEducativeProblemData() {
+        const pathParts = window.location.pathname.split('/');
+        const slug = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+        
+        if (!slug) throw new Error('Could not find Educative problem slug in URL');
+        
+        if (cachedEducativeData?.slug === slug) return cachedEducativeData;
+        
+        // Fetch problem metadata (title, category)
+        const propsResp = await fetch(`/api/interview-prep/coding/page/${slug}/props?work_type=module`);
+        const propsData = await propsResp.json();
+        const currentPageId = propsData.page_id;
+        
+        // Fetch problem content
+        const pageResp = await fetch(`/api/interview-prep/coding/page/${slug}`);
+        const pageData = await pageResp.json();
+        
+        const statementComp = pageData.components?.find(c => c.type === 'SlateHTML');
+        
+        // Extract available languages from the page HTML
+        const html = document.documentElement.innerHTML;
+        
+        const pagesMapMatches = [...html.matchAll(/\\"pages_map\\":\[(.*?)\]/g)];
+        let targetMap = null;
+        
+        for (const m of pagesMapMatches) {
+            try {
+                const unescaped = '{"pages_map":[' + m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\') + ']}';
+                const parsed = JSON.parse(unescaped);
+                const found = parsed.pages_map.find(p => p.page.id === currentPageId || p.page.page_id === currentPageId);
+                if (found) {
+                    targetMap = parsed.pages_map;
+                    break;
+                }
+            } catch (e) {
+                // Ignore parse errors
+            }
+        }
+        
+        cachedEducativePagesMap = targetMap;
+        
+        const languageSet = new Set();
+        const validLanguages = ['Python', 'Java', 'C++', 'JavaScript', 'C#', 'Go', 'Ruby'];
+        
+        if (targetMap) {
+            for (const p of targetMap) {
+                if (validLanguages.includes(p.key)) {
+                    languageSet.add(p.key);
+                }
+            }
+        }
+        
+        // Fallback if regex fails
+        if (languageSet.size === 0) languageSet.add('Python');
+        
+        cachedEducativeData = {
+            slug,
+            title: propsData.title || 'Unknown Problem',
+            category: propsData.category_name || '',
+            statementHtml: statementComp?.content?.html || '',
+            availableLanguages: Array.from(languageSet)
+        };
+        
+        return cachedEducativeData;
+    }
+
+    function getEducativeDetectedLanguage(languages) {
+        const languageMap = buildLanguageMap(languages);
+        return detectLanguageFromDom(languageMap);
+    }
+
+    async function getEducativeProblemInfo() {
+        const data = await fetchEducativeProblemData();
+        
+        const languages = data.availableLanguages.map(lang => ({
+            value: lang,
+            label: lang,
+            fileExtension: educativeLanguageMap[lang.toLowerCase()] || getFileExtension(lang.toLowerCase())
+        }));
+        
+        const detectedLanguage = getEducativeDetectedLanguage(languages);
+        const selectedLanguage = resolveSelectedLanguage(null, detectedLanguage, languages, languages[0]?.value);
+        
+        return {
+            provider: 'educative',
+            title: data.title,
+            slug: data.slug,
+            languages,
+            detectedLanguage,
+            selectedLanguage
+        };
+    }
+
+    async function buildEducativeDownload(requestedLanguage) {
+        const data = await fetchEducativeProblemData();
+        const languages = data.availableLanguages.map(lang => ({
+            value: lang,
+            label: lang,
+            fileExtension: educativeLanguageMap[lang.toLowerCase()] || getFileExtension(lang.toLowerCase())
+        }));
+        
+        const detectedLanguage = getEducativeDetectedLanguage(languages);
+        const selectedLanguage = resolveSelectedLanguage(
+            requestedLanguage, detectedLanguage, languages, languages[0]?.value
+        );
+        
+        let codeData;
+        const pageConfig = cachedEducativePagesMap?.find(p => p.key === selectedLanguage)?.page;
+        
+        if (pageConfig && pageConfig.author_id && pageConfig.collection_id && pageConfig.page_id) {
+            // Fetch via the collection API directly for the precise language variant page
+            const langCodeUrl = `/api/collection/${pageConfig.author_id}/${pageConfig.collection_id}/page/${pageConfig.page_id}`;
+            const codeResp = await fetch(langCodeUrl);
+            codeData = await codeResp.json();
+        } else {
+            // Fallback
+            const langCodeUrl = `/api/interview-prep/coding/page/${data.slug}?variable_ids=language-1001&values=${encodeURIComponent(selectedLanguage)}`;
+            const codeResp = await fetch(langCodeUrl);
+            codeData = await codeResp.json();
+        }
+        
+        const codeTestComp = codeData.components?.find(c => c.type === 'CodeTest');
+        if (!codeTestComp) throw new Error('Could not find code editor on this Educative page');
+        
+        const langNameMatch = Object.keys(codeTestComp.content?.languageContents || {})
+            .find((langName) => langName.toLowerCase() === selectedLanguage.toLowerCase());
+            
+        if (!langNameMatch) {
+            throw new Error(`Starter code not found for Educative language "${selectedLanguage}"`);
+        }
+        
+        const mainFile = codeTestComp.content?.languageContents[langNameMatch];
+        const addlFiles = codeTestComp.content?.additionalFiles?.[langNameMatch] || {};
+
+        let starterCode = '';
+        if (mainFile && !mainFile.hidden) {
+            starterCode = mainFile.codeContents?.content || '';
+        } else {
+            const unhiddenFile = Object.values(addlFiles).find(f => !f.hidden);
+            if (unhiddenFile) {
+                starterCode = unhiddenFile.codeContents?.content || '';
+            } else if (mainFile) {
+                starterCode = mainFile.codeContents?.content || '';
+            }
+        }
+        
+        const fileExt = educativeLanguageMap[selectedLanguage.toLowerCase()] || getFileExtension(selectedLanguage.toLowerCase());
+        const internalLangName = selectedLanguage.toLowerCase();
+
+        return {
+            provider: 'educative',
+            language: selectedLanguage,
+            filename: `${data.slug}.${fileExt}`,
+            content: buildCommentedDescription(data.title, data.statementHtml, internalLangName)
+                + normalizeCodeIndentation(starterCode, internalLangName)
+        };
+    }
+
     async function getProblemInfo() {
         const provider = getProvider();
 
@@ -891,6 +1080,10 @@
 
         if (provider === 'interviewbit') {
             return getInterviewBitProblemInfo();
+        }
+
+        if (provider === 'educative') {
+            return getEducativeProblemInfo();
         }
 
         throw new Error('Unsupported problem page');
@@ -919,6 +1112,12 @@
 
         if (provider === 'interviewbit') {
             const downloadData = await buildInterviewBitDownload(requestedLanguage);
+            downloadTextFile(downloadData.filename, downloadData.content);
+            return downloadData;
+        }
+
+        if (provider === 'educative') {
+            const downloadData = await buildEducativeDownload(requestedLanguage);
             downloadTextFile(downloadData.filename, downloadData.content);
             return downloadData;
         }

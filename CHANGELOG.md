@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.5.0] - 2026-09-18
+
+- Added Educative.io problem support for `www.educative.io/interview-prep/coding/...` pages.
+- Parses KaTeX math constraints within problem descriptions for better readability in plain text.
+- Added extraction of dynamic SSR HTML state to parse available languages, circumventing the need for an additional API round-trip.
+- Automatically queries Educative REST API to fetch starter code specific to user's selected language.
+
 ## [1.4.0] - 2026-08-11
 
 - Added InterviewBit problem support for `www.interviewbit.com/problems/...` pages.

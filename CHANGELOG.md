@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.5.1] - 2026-10-05
+
+- Fixed Educative problem descriptions coming out empty or incomplete. The statement is now read from every text block between the "Statement" and "Examples" headings (HTML and Markdown), instead of only the first HTML block, which on some problems is the "Try it yourself" section.
+- Fixed KaTeX math in Educative descriptions. Formulas are converted from their TeX source (e.g., `1 ≤ n ≤ 10^(3)`) instead of appearing duplicated, and `\neq`, `\le`, braced exponents like `2^{31}`, and subscripts now render correctly.
+- Fixed Educative hover definitions and glossary terms running into the surrounding text. Definitions now appear in parentheses after the term.
+- Fixed C++ and C# Educative downloads being saved with a `.txt` extension.
+- The popup now shows "Educative" as the provider name and lists Educative among supported sites.
+- Reduced the extension package from about 230 KB to 32 KB by leaving an unused icon file out of the build.
+
 ## [1.5.0] - 2026-09-18
 
 - Added Educative.io problem support for `www.educative.io/interview-prep/coding/...` pages.

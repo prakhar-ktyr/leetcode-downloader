@@ -74,8 +74,10 @@
         'javascript': 'js',
         'typescript': 'ts',
         'cpp': 'cpp',
+        'c++': 'cpp',
         'c': 'c',
         'csharp': 'cs',
+        'c#': 'cs',
         'go': 'go',
         'ruby': 'rb'
     };
@@ -91,22 +93,46 @@
         return String(value || '').toLowerCase().replace(/[^a-z0-9#+]/g, '');
     }
 
+    const texSymbols = {
+        le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', lt: '<', gt: '>',
+        times: '×', cdot: '·', div: '÷', pm: '±', infty: '∞',
+        to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒',
+        in: '∈', notin: '∉', ldots: '...', cdots: '...', dots: '...',
+        lfloor: '⌊', rfloor: '⌋', lceil: '⌈', rceil: '⌉',
+        log: 'log', min: 'min', max: 'max', mod: 'mod', bmod: 'mod',
+        left: '', right: '', space: ' ', quad: ' ', qquad: ' '
+    };
+
+    function texToPlainText(tex) {
+        return String(tex || '')
+            .replace(/\u200b/g, '')
+            .replace(/\\(?:text\w*|math(?:rm|bf|it|tt|sf)|operatorname|mbox)\s*\{([^{}]*)\}/g, '$1')
+            // Same ^(...) / _(...) style as <sup> and <sub> below
+            .replace(/(?<!\\)([\^_])\s*(?:\{([^{}]*)\}|(\\[a-zA-Z]+|[^\s\\{}]))/g, (_, script, group, token) => `${script}(${group ?? token})`)
+            .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√($1)')
+            .replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
+            .replace(/\\([a-zA-Z]+)/g, (command, name) => (Object.prototype.hasOwnProperty.call(texSymbols, name) ? texSymbols[name] : command))
+            .replace(/(?<!\\)[{}]/g, '')
+            .replace(/\\([ ,;:!{}_%&#$])/g, (_, char) => (' ,;:'.includes(char) ? ' ' : char === '!' ? '' : char))
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
     function htmlToPlainText(html) {
         const tempDiv = document.createElement('div');
-        let processedHtml = String(html || '');
-        
-        // Handle KaTeX expressions first before stripping tags
-        processedHtml = processedHtml.replace(/<katex>.*?equation="([^"]*)".*?<\/katex>/gi, (_, eq) => {
-            return eq.replace(/\\leq/g, '≤').replace(/\\geq/g, '≥')
-                     .replace(/\\times/g, '×').replace(/\\cdot/g, '·')
-                     .replace(/\^(\{[^}]+\}|\w)/g, '^($1)');
-        });
-
-        tempDiv.innerHTML = processedHtml
+        tempDiv.innerHTML = String(html || '')
             .replace(/<sup\b[^>]*>([\s\S]*?)<\/sup>/gi, (_, inner) => `^(${inner.replace(/<[^>]*>/g, '').trim()})`)
             .replace(/<sub\b[^>]*>([\s\S]*?)<\/sub>/gi, (_, inner) => `_(${inner.replace(/<[^>]*>/g, '').trim()})`)
             .replace(/<br\s*\/?>/gi, '\n')
             .replace(/<\/(p|div|li|tr|h1|h2|h3|h4|h5|h6)>/gi, '$&\n');
+
+        // KaTeX renders every formula twice (MathML + HTML), so keep only its TeX source
+        tempDiv.querySelectorAll('.katex').forEach((formula) => {
+            const tex = formula.querySelector('annotation[encoding="application/x-tex"]');
+            formula.replaceWith(tex
+                ? texToPlainText(tex.textContent)
+                : (formula.querySelector('.katex-html') || formula).textContent);
+        });
 
         return (tempDiv.textContent || tempDiv.innerText || '')
             .replace(/\u00a0/g, ' ')
@@ -905,6 +931,54 @@
 
     let cachedEducativePagesMap = null;
 
+    function getEducativeComponentHtml(component) {
+        const content = component?.content || {};
+        if (component?.type === 'SlateHTML') return content.html || '';
+        if (component?.type === 'MarkdownEditor') return content.mdHtml || '';
+        // Display formula: wrap it so it ends up on its own line
+        if (component?.type === 'Latex') return content.mdhtml ? `<div>${content.mdhtml}</div>` : '';
+        return '';
+    }
+
+    // The statement can be split across several SlateHTML / MarkdownEditor components,
+    // so join them and keep what sits between the "Statement" heading and the next one
+    function extractEducativeStatementHtml(components = []) {
+        const container = document.createElement('div');
+        container.innerHTML = components.map(getEducativeComponentHtml).join('');
+
+        // Hover definitions: <keyword><word>term</word><meaning>text</meaning></keyword> -> "term (text)"
+        container.querySelectorAll('keyword > meaning').forEach((meaning) => {
+            meaning.before(' (');
+            meaning.after(')');
+        });
+        // Glossary links: <concept><word>term</word><name>internal-id</name></concept> -> "term"
+        container.querySelectorAll('concept > name').forEach((name) => name.remove());
+
+        const headings = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+        const headingLevel = (heading) => Number(heading.tagName.slice(1));
+        const startIndex = headings.findIndex((heading) => /statement/i.test(heading.textContent));
+
+        if (startIndex === -1) {
+            return components.map(getEducativeComponentHtml).find(Boolean) || '';
+        }
+
+        const startHeading = headings[startIndex];
+        const endHeading = headings.slice(startIndex + 1)
+            .find((heading) => headingLevel(heading) <= headingLevel(startHeading));
+
+        const range = document.createRange();
+        range.setStartAfter(startHeading);
+        if (endHeading) {
+            range.setEndBefore(endHeading);
+        } else {
+            range.setEnd(container, container.childNodes.length);
+        }
+
+        const statement = document.createElement('div');
+        statement.appendChild(range.cloneContents());
+        return statement.innerHTML;
+    }
+
     async function fetchEducativeProblemData() {
         const pathParts = window.location.pathname.split('/');
         const slug = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
@@ -921,9 +995,7 @@
         // Fetch problem content
         const pageResp = await fetch(`/api/interview-prep/coding/page/${slug}`);
         const pageData = await pageResp.json();
-        
-        const statementComp = pageData.components?.find(c => c.type === 'SlateHTML');
-        
+
         // Extract available languages from the page HTML
         const html = document.documentElement.innerHTML;
         
@@ -964,7 +1036,7 @@
             slug,
             title: propsData.title || 'Unknown Problem',
             category: propsData.category_name || '',
-            statementHtml: statementComp?.content?.html || '',
+            statementHtml: extractEducativeStatementHtml(pageData.components),
             availableLanguages: Array.from(languageSet)
         };
         

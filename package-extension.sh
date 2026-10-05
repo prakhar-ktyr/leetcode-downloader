@@ -38,7 +38,9 @@ zip -r "$OUTPUT" . \
   -x "Thumbs.db" \
   -x "*.sh" \
   -x "store-assets/*" \
-  -x ".github/*"
+  -x ".github/*" \
+  -x "dsa-problem-downloader-*.zip" \
+  -x "icons/icon-transparent.png"
 
 echo ""
 echo "✅ Packaged: $OUTPUT ($(du -h "$OUTPUT" | cut -f1))"

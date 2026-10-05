@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — DSA Problem Downloader
 
-> Last Updated: 2026-08-11
+> Last Updated: 2026-10-05
 
 ## Store Listing
 
@@ -39,6 +39,7 @@ PERMISSIONS
 SUPPORT
 Found a bug? Have a suggestion? Open an issue at https://github.com/prakhar-ktyr/leetcode-downloader/issues
 
+Version 1.5.1 — Fixed incomplete Educative problem descriptions, math formatting, and C++/C# file extensions.
 Version 1.5.0 — Added Educative.io support, dynamic API language variant fetching, and KaTeX parsing.
 Version 1.4.0 — Added InterviewBit support with API-based language selection.
 
@@ -105,12 +106,12 @@ This extension does not collect, transmit, or store any user data for analytics 
 
 Privacy Policy for DSA Problem Downloader
 
-Last updated: 2026-06-18
+Last updated: 2026-09-18
 
 DSA Problem Downloader does not collect, store, or transmit any personal data or
 browsing information to the developer or third parties. Downloaded files stay on your device.
 
-This extension does not use cookies, analytics, or third-party services. For supported platforms such as LeetCode and Code360, it may issue first-party requests to retrieve the currently open problem data and starter code.
+This extension does not use cookies, analytics, or third-party services. For supported platforms such as LeetCode, Code360, InterviewBit, and Educative, it may issue first-party requests to retrieve the currently open problem data and starter code.
 
 If you have questions, open an issue at https://github.com/prakhar-ktyr/leetcode-downloader/issues
 
@@ -141,6 +142,7 @@ https://github.com/prakhar-ktyr/leetcode-downloader
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.5.1 | 2026-10-05 | Fixed incomplete Educative descriptions, KaTeX math rendering, and C++/C# file extensions | Ready |
 | 1.5.0 | 2026-09-18 | Added Educative support, dynamic API language variant fetching, and KaTeX parsing | Ready |
 | 1.4.0 | 2026-08-11 | Added InterviewBit support with API-based language selection | Released |
 | 1.3.1 | 2026-07-24 | Fixed superscript/subscript rendering in problem descriptions | Released |

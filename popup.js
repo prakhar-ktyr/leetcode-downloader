@@ -11,7 +11,8 @@ const providerLabels = {
     leetcode: 'LeetCode',
     gfg: 'GeeksforGeeks',
     code360: 'Code360',
-    interviewbit: 'InterviewBit'
+    interviewbit: 'InterviewBit',
+    educative: 'Educative'
 };
 
 function setStatus(message, tone = 'neutral') {
@@ -34,7 +35,7 @@ function renderUnsupportedState(message) {
     activeProblem = null;
     problemTitle.textContent = 'Open a supported problem page';
     providerLine.textContent = message;
-    detectedLanguage.textContent = 'This popup works on LeetCode, GeeksforGeeks, Code360, and InterviewBit problem pages.';
+    detectedLanguage.textContent = 'This popup works on LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problem pages.';
     languageSelect.innerHTML = '<option>Unsupported page</option>';
     setInteractiveState(false);
 }

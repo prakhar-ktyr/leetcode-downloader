@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "DSA Problem Downloader",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Download LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problems as starter code files in any language.",
   "browser_specific_settings": {
     "gecko": {

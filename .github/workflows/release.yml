@@ -53,7 +53,8 @@ jobs:
             -x "*.sh" \
             -x "store-assets/*" \
             -x "dsa-problem-downloader-*.zip" \
-            -x "icons/icon-transparent.png"
+            -x "icons/icon-transparent.png" \
+            -x "cli/*"
 
           echo "ZIP_FILE=$OUTPUT" >> "$GITHUB_ENV"
           echo "✅ Packaged: $OUTPUT ($(du -h "$OUTPUT" | cut -f1))"

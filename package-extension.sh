@@ -40,7 +40,8 @@ zip -r "$OUTPUT" . \
   -x "store-assets/*" \
   -x ".github/*" \
   -x "dsa-problem-downloader-*.zip" \
-  -x "icons/icon-transparent.png"
+  -x "icons/icon-transparent.png" \
+  -x "cli/*"
 
 echo ""
 echo "✅ Packaged: $OUTPUT ($(du -h "$OUTPUT" | cut -f1))"

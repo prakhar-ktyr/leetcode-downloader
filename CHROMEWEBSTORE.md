@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — DSA Problem Downloader
 
-> Last Updated: 2026-10-05
+> Last Updated: 2026-12-03
 
 ## Store Listing
 
@@ -39,6 +39,7 @@ PERMISSIONS
 SUPPORT
 Found a bug? Have a suggestion? Open an issue at https://github.com/prakhar-ktyr/leetcode-downloader/issues
 
+Version 1.6.0 — Fixed Educative starter code downloads when not logged in to Educative.
 Version 1.5.1 — Fixed incomplete Educative problem descriptions, math formatting, and C++/C# file extensions.
 Version 1.5.0 — Added Educative.io support, dynamic API language variant fetching, and KaTeX parsing.
 Version 1.4.0 — Added InterviewBit support with API-based language selection.
@@ -142,6 +143,7 @@ https://github.com/prakhar-ktyr/leetcode-downloader
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 1.6.0 | 2026-12-03 | Fixed Educative starter code downloads when not logged in to Educative | Ready |
 | 1.5.1 | 2026-10-05 | Fixed incomplete Educative descriptions, KaTeX math rendering, and C++/C# file extensions | Ready |
 | 1.5.0 | 2026-09-18 | Added Educative support, dynamic API language variant fetching, and KaTeX parsing | Ready |
 | 1.4.0 | 2026-08-11 | Added InterviewBit support with API-based language selection | Released |

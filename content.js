@@ -1083,22 +1083,27 @@
             requestedLanguage, detectedLanguage, languages, languages[0]?.value
         );
         
-        let codeData;
+        const findCodeTest = (pageJson) => pageJson?.components?.find((c) => c.type === 'CodeTest');
+        let codeTestComp = null;
         const pageConfig = cachedEducativePagesMap?.find(p => p.key === selectedLanguage)?.page;
-        
+
         if (pageConfig && pageConfig.author_id && pageConfig.collection_id && pageConfig.page_id) {
-            // Fetch via the collection API directly for the precise language variant page
+            // Fetch via the collection API directly for the precise language variant page.
+            // It returns 403 when not logged in, so fall through to the public endpoint below.
             const langCodeUrl = `/api/collection/${pageConfig.author_id}/${pageConfig.collection_id}/page/${pageConfig.page_id}`;
             const codeResp = await fetch(langCodeUrl);
-            codeData = await codeResp.json();
-        } else {
-            // Fallback
+            if (codeResp.ok) {
+                codeTestComp = findCodeTest(await codeResp.json());
+            }
+        }
+
+        if (!codeTestComp) {
+            // Public endpoint: works without logging in
             const langCodeUrl = `/api/interview-prep/coding/page/${data.slug}?variable_ids=language-1001&values=${encodeURIComponent(selectedLanguage)}`;
             const codeResp = await fetch(langCodeUrl);
-            codeData = await codeResp.json();
+            codeTestComp = findCodeTest(await codeResp.json());
         }
-        
-        const codeTestComp = codeData.components?.find(c => c.type === 'CodeTest');
+
         if (!codeTestComp) throw new Error('Could not find code editor on this Educative page');
         
         const langNameMatch = Object.keys(codeTestComp.content?.languageContents || {})

@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.6.0] - 2026-12-03
+
+- Added a terminal command. `npx dsa-problem-downloader <problem-link> --lang python3` saves a problem from its link without a browser, and `npm install -g dsa-problem-downloader` installs it as `dsa-dl`. It runs the extension's own `content.js`, so both always support the same sites. See "Terminal Command" in the README.
+- Fixed Educative starter code downloads failing with "Could not find code editor on this Educative page" when Educative refuses the per-language code request, for example when not logged in. The extension now falls back to Educative's public problem endpoint.
+
 ## [1.5.1] - 2026-10-05
 
 - Fixed Educative problem descriptions coming out empty or incomplete. The statement is now read from every text block between the "Statement" and "Examples" headings (HTML and Markdown), instead of only the first HTML block, which on some problems is the "Try it yourself" section.

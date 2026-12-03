@@ -1,0 +1,37 @@
+{
+  "name": "dsa-problem-downloader",
+  "version": "1.6.0",
+  "description": "Save LeetCode, GeeksforGeeks, Code360, InterviewBit, and Educative problems as starter code files from the terminal.",
+  "keywords": [
+    "leetcode",
+    "geeksforgeeks",
+    "code360",
+    "interviewbit",
+    "educative",
+    "dsa",
+    "starter-code",
+    "cli"
+  ],
+  "homepage": "https://github.com/prakhar-ktyr/leetcode-downloader#terminal-command",
+  "bugs": {
+    "url": "https://github.com/prakhar-ktyr/leetcode-downloader/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prakhar-ktyr/leetcode-downloader.git"
+  },
+  "license": "MIT",
+  "bin": {
+    "dsa-dl": "cli/dsa-dl.mjs"
+  },
+  "files": [
+    "cli/",
+    "content.js"
+  ],
+  "engines": {
+    "node": ">=18.3"
+  },
+  "dependencies": {
+    "jsdom": "^26.1.0"
+  }
+}
